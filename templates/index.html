@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentation Generator - Powered by Gemini AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        function handleModelSelect(value) {
+            // Update all model selection cards
+            document.querySelectorAll('[data-model-card]').forEach(card => {
+                if (card.dataset.modelCard === value) {
+                    card.classList.remove('border-gray-200');
+                    card.classList.add('border-blue-500', 'bg-blue-50');
+                } else {
+                    card.classList.remove('border-blue-500', 'bg-blue-50');
+                    card.classList.add('border-gray-200');
+                }
+            });
+        }
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#1e40af',
+                        'secondary': '#3b82f6',
+                        'accent': '#06b6d4',
+                        'accent2': '#8b5cf6',
+                        'success': '#10b981',
+                        'warning': '#f59e0b',
+                        'error': '#ef4444',
+                        'surface': '#f8fafc',
+                        'surface-dark': '#1e293b'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'bounce-gentle': 'bounceGentle 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen" x-data="appData()">
+    <!-- Navigation -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-primary to-secondary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-presentation text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">AI PowerPoint Generator</h1>
+                        <p class="text-xs text-gray-500">Professional presentations in seconds</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/debug" class="text-sm text-gray-600 hover:text-primary transition-colors">
+                        <i class="fas fa-bug mr-1"></i>Debug
+                    </a>
+                    <a href="/api-status" class="text-sm text-gray-600 hover:text-primary transition-colors">
+                        <i class="fas fa-server mr-1"></i>Status
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <div class="text-center mb-12 animate-fade-in">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-primary to-secondary rounded-full mb-6 animate-bounce-gentle">
+                <i class="fas fa-magic text-white text-3xl"></i>
+            </div>
+            <h1 class="text-5xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-4">
+                Create Stunning Presentations
+            </h1>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                Transform your ideas into professional PowerPoint presentations with AI-powered content generation and beautiful design templates
+            </p>
+        </div>
+
+        <!-- Main Form Card -->
+        <div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl border border-white/20 overflow-hidden">
+            <!-- Form Header -->
+            <div class="bg-gradient-to-r from-primary to-secondary p-6 text-white">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-edit text-2xl"></i>
+                    <div>
+                        <h2 class="text-2xl font-bold">Create Your Presentation</h2>
+                        <p class="text-blue-100">Choose your content source and customize your presentation</p>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" action="/" class="p-8 space-y-8" x-data="formData()">
+                <!-- Content Input Section -->
+                <div class="space-y-6">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-keyboard text-primary"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">Content Input</h3>
+                    </div>
+                    
+                    <!-- Text Input -->
+                    <div class="relative group">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">
+                            <i class="fas fa-pen-fancy mr-2 text-primary"></i>
+                        Topic or Content
+                            <span class="text-red-500 ml-1">*</span>
+                    </label>
+                        <div class="relative">
+                    <textarea 
+                                x-model="content"
+                        name="text" 
+                                rows="5" 
+                        required
+                                class="w-full border-2 border-gray-200 rounded-xl p-4 pr-12 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-300 resize-none group-hover:border-primary/50" 
+                                placeholder="Describe your presentation topic or paste your content here...&#10;&#10;Examples:&#10;• 'Artificial Intelligence in Healthcare'&#10;• 'Marketing Strategy for 2024'&#10;• 'Machine Learning Fundamentals'"
+                                @input="checkContentLength()"
+                    ></textarea>
+                            <div class="absolute top-4 right-4 text-gray-400">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Character Counter -->
+                    <div class="flex justify-between items-center mt-2">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-xs text-gray-500" x-text="`${content.length} characters`"></span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 rounded-full" :class="content.length > 10 ? 'bg-success' : 'bg-gray-300'"></div>
+                                    <span class="text-xs text-gray-500">Ready to generate</span>
+                                </div>
+                            </div>
+                        <button 
+                            type="button" 
+                                x-ref="reviewBtn"
+                                @click="reviewContent()"
+                                :disabled="content.length < 10"
+                                class="px-4 py-2 bg-gradient-to-r from-accent to-accent2 text-white text-sm rounded-lg hover:from-accent2 hover:to-accent transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105"
+                            >
+                                <i class="fas fa-search mr-2"></i>Review & Improve
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Content Review Section (Hidden by default) -->
+                <div id="reviewSection" class="hidden bg-green-50 border border-green-200 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-semibold text-green-800">🤖 AI Content Review</h3>
+                        <button 
+                            type="button" 
+                            onclick="hideReview()"
+                            class="text-green-600 hover:text-green-800 text-sm"
+                        >
+                            ✕ Hide
+                        </button>
+                    </div>
+                    
+                    <!-- Loading State -->
+                    <div id="reviewLoading" class="hidden text-center py-4">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto mb-2"></div>
+                        <p class="text-sm text-green-600">Analyzing your content with Llama3...</p>
+                    </div>
+                    
+                    <!-- Review Results -->
+                    <div id="reviewResults" class="hidden space-y-3">
+                        <div class="bg-white rounded-lg p-3 border border-green-200">
+                            <h4 class="font-medium text-green-800 mb-2">📊 Content Analysis</h4>
+                            <div id="contentAnalysis" class="text-sm text-gray-700"></div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg p-3 border border-green-200">
+                            <h4 class="font-medium text-green-800 mb-2">💡 Improvement Suggestions</h4>
+                            <div id="improvementSuggestions" class="text-sm text-gray-700"></div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg p-3 border border-green-200">
+                            <h4 class="font-medium text-green-800 mb-2">🎯 Presentation Tips</h4>
+                            <div id="presentationTips" class="text-sm text-gray-700"></div>
+                        </div>
+                        
+                        <div class="flex space-x-2 mt-3">
+                            <button 
+                                type="button" 
+                                onclick="applySuggestions()"
+                                class="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors duration-200"
+                            >
+                                ✨ Apply Suggestions
+                            </button>
+                            <button 
+                                type="button" 
+                                onclick="regenerateReview()"
+                                class="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                            >
+                                🔄 Regenerate Review
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Divider -->
+                    <div class="relative my-8">
+                    <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-200"></div>
+                        </div>
+                        <div class="relative flex justify-center">
+                            <span class="px-4 bg-white text-gray-500 text-sm font-medium">OR</span>
+                        </div>
+                    </div>
+
+                    <!-- File Upload Section -->
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-upload text-primary"></i>
+                            <h3 class="text-lg font-semibold text-gray-800">Upload Document</h3>
+                            <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">Optional</span>
+                        </div>
+                        
+                        <div 
+                            class="relative group border-2 border-dashed border-gray-300 rounded-2xl p-8 text-center transition-all duration-300 hover:border-primary hover:bg-primary/5"
+                            :class="{ 'border-primary bg-primary/5': isDragOver }"
+                            @dragover.prevent="isDragOver = true"
+                            @dragleave.prevent="isDragOver = false"
+                            @drop.prevent="handleFileDrop($event)"
+                        >
+                            <input 
+                                type="file" 
+                                name="file" 
+                                accept=".pdf,.txt,.doc,.docx,.rtf" 
+                                class="w-full h-full opacity-0 absolute inset-0 cursor-pointer" 
+                                @change="handleFileSelect($event)"
+                            />
+                            
+                            <div class="space-y-4">
+                                <!-- Upload Icon -->
+                                <div class="mx-auto w-16 h-16 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-cloud-upload-alt text-2xl text-primary"></i>
+                                </div>
+                                
+                                <!-- Upload Text -->
+                                <div>
+                                    <p class="text-lg font-medium text-gray-700 mb-2">
+                                        <span x-show="!uploadedFile">Drop your document here or click to browse</span>
+                                        <span x-show="uploadedFile" class="text-success">Document uploaded successfully!</span>
+                                    </p>
+                                    <p class="text-sm text-gray-500 mb-4">
+                                        Supported formats: PDF, DOCX, TXT, RTF
+                                    </p>
+                                </div>
+                                
+                                <!-- File Type Badges -->
+                                <div class="flex justify-center space-x-2">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        <i class="fas fa-file-pdf mr-1"></i>PDF
+                                    </span>
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        <i class="fas fa-file-word mr-1"></i>DOCX
+                                    </span>
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        <i class="fas fa-file-alt mr-1"></i>TXT
+                                    </span>
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                        <i class="fas fa-file mr-1"></i>RTF
+                                    </span>
+                                </div>
+                                
+                                <!-- Upload Button -->
+                                <button 
+                                    type="button" 
+                                    class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-primary to-secondary text-white font-medium rounded-lg hover:from-secondary hover:to-primary transition-all duration-200 transform hover:scale-105"
+                                    @click="$refs.fileInput.click()"
+                                >
+                                    <i class="fas fa-plus mr-2"></i>
+                                    Choose File
+                                </button>
+                    </div>
+                </div>
+
+                        <!-- File Info Display -->
+                        <div x-show="uploadedFile" class="bg-success/10 border border-success/20 rounded-xl p-4 animate-slide-up">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-success/20 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-check text-success"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-success" x-text="uploadedFile?.name"></p>
+                                        <p class="text-sm text-success/70" x-text="`${(uploadedFile?.size / 1024).toFixed(1)} KB`"></p>
+                                    </div>
+                                </div>
+                                <button 
+                                    type="button" 
+                                    @click="clearFile()"
+                                    class="text-success/60 hover:text-success transition-colors"
+                                >
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                    </div>
+                </div>
+
+                <!-- Configuration Section -->
+                <div class="space-y-8">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-cog text-primary"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">Presentation Settings</h3>
+                    </div>
+                    
+                    <!-- AI Model Selection -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6">
+                        <div class="flex items-center space-x-2 mb-4">
+                            <i class="fas fa-robot text-blue-600"></i>
+                            <h4 class="font-semibold text-gray-800">AI Model</h4>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <label class="relative cursor-pointer">
+                                <input type="radio" name="ai_model" value="gemini-pro" class="sr-only" checked onchange="handleModelSelect('gemini-pro')">
+                                <div class="flex items-center p-4 border-2 border-blue-500 bg-blue-50 rounded-xl hover:border-blue-300 transition-colors" data-model-card="gemini-pro">
+                                    <div class="w-4 h-4 border-2 border-blue-500 rounded-full mr-3 flex items-center justify-center">
+                                        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-800">Gemini Pro</p>
+                                        <p class="text-sm text-gray-600">High quality text generation</p>
+                                    </div>
+                                </div>
+                            </label>
+                            <label class="relative cursor-pointer">
+                                <input type="radio" name="ai_model" value="gemini-pro-vision" class="sr-only" onchange="handleModelSelect('gemini-pro-vision')">
+                                <div class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-gray-300 transition-colors" data-model-card="gemini-pro-vision">
+                                    <div class="w-4 h-4 border-2 border-gray-400 rounded-full mr-3"></div>
+                                    <div>
+                                        <p class="font-medium text-gray-800">Gemini Pro Vision</p>
+                                        <p class="text-sm text-gray-600">For image-rich content</p>
+                                    </div>
+                                </div>
+                            </label>
+                            <label class="relative cursor-pointer">
+                                <input type="radio" name="ai_model" value="claude" class="sr-only" onchange="handleModelSelect('claude')">
+                                <div class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-gray-300 transition-colors" data-model-card="claude">
+                                    <div class="w-4 h-4 border-2 border-gray-400 rounded-full mr-3"></div>
+                                    <div>
+                                        <p class="font-medium text-gray-800">Claude 2</p>
+                                        <p class="text-sm text-gray-600">Advanced reasoning</p>
+                                    </div>
+                                </div>
+                            </label>
+                            <label class="relative cursor-pointer">
+                                <input type="radio" name="ai_model" value="ollama" class="sr-only" onchange="handleModelSelect('ollama')">
+                                <div class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-gray-300 transition-colors" data-model-card="ollama">
+                                    <div class="w-4 h-4 border-2 border-gray-400 rounded-full mr-3"></div>
+                                    <div>
+                                        <p class="font-medium text-gray-800">Local Ollama</p>
+                                        <p class="text-sm text-gray-600">Local processing</p>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Configuration Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Slide Count -->
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-2 text-sm font-medium text-gray-700">
+                                <i class="fas fa-layer-group text-primary"></i>
+                                <span>Number of Slides</span>
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="number" 
+                                    name="slides" 
+                                    value="7" 
+                                    min="1" 
+                                    max="30" 
+                                    class="w-full border-2 border-gray-200 rounded-xl p-3 pl-10 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200" 
+                                />
+                                <i class="fas fa-hashtag absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                        </div>
+
+                        <!-- Use Case -->
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-2 text-sm font-medium text-gray-700">
+                                <i class="fas fa-briefcase text-primary"></i>
+                                <span>Presentation Type</span>
+                            </label>
+                            <select name="use_case" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200">
+                                <option value="general">General - Multi-purpose</option>
+                                <option value="pitch">Pitch Deck - Startup/Investment</option>
+                                <option value="lecture">Lecture - Educational</option>
+                                <option value="training">Training - Step-by-step</option>
+                                <option value="business">Business Report - Executive</option>
+                            </select>
+                        </div>
+
+                        <!-- Theme -->
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-2 text-sm font-medium text-gray-700">
+                                <i class="fas fa-palette text-primary"></i>
+                                <span>Visual Theme</span>
+                            </label>
+                            <select name="theme" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200">
+                                <option value="corporate">Corporate - Professional</option>
+                                <option value="minimalist">Minimalist - Clean</option>
+                                <option value="creative">Creative - Colorful</option>
+                                <option value="dark">Dark - Modern</option>
+                            </select>
+                        </div>
+
+                        <!-- Template -->
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-2 text-sm font-medium text-gray-700">
+                                <i class="fas fa-file-powerpoint text-primary"></i>
+                                <span>Template</span>
+                            </label>
+                            <select name="template" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200">
+                                <option value="default">Default - Professional</option>
+                                <option value="modern">Modern - Clean & Elegant</option>
+                                <option value="minimal">Minimal - Simple & Focused</option>
+                            </select>
+                        </div>
+
+                        <!-- Summary Level -->
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-2 text-sm font-medium text-gray-700">
+                                <i class="fas fa-chart-bar text-primary"></i>
+                                <span>Content Detail</span>
+                            </label>
+                            <select name="summary_level" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200">
+                                <option value="concise">Concise - Key Points</option>
+                                <option value="detailed" selected>Detailed - Comprehensive</option>
+                                <option value="teaching">Teaching - Educational</option>
+                            </select>
+                        </div>
+
+                        <!-- Language -->
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-2 text-sm font-medium text-gray-700">
+                                <i class="fas fa-globe text-primary"></i>
+                                <span>Language</span>
+                            </label>
+                            <select name="language" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200">
+                                <option value="English" selected>English</option>
+                                <option value="Hindi">Hindi</option>
+                                <option value="Spanish">Spanish</option>
+                                <option value="French">French</option>
+                                <option value="German">German</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Template Preview -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">Template Preview</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="template-preview" data-template="default">
+                            <div class="bg-white border-2 border-primary rounded-lg p-3 text-center">
+                                <div class="w-3 h-3 bg-primary rounded-full mx-auto mb-2"></div>
+                                <p class="text-xs font-medium text-primary">Professional</p>
+                                <p class="text-xs text-gray-500">Classic business style</p>
+                            </div>
+                        </div>
+                        <div class="template-preview" data-template="modern">
+                            <div class="bg-white border-2 border-gray-200 rounded-lg p-3 text-center">
+                                <div class="w-3 h-3 bg-accent rounded-full mx-auto mb-2"></div>
+                                <p class="text-xs font-medium text-gray-600">Modern</p>
+                                <p class="text-xs text-gray-500">Clean & elegant</p>
+                            </div>
+                        </div>
+                        <div class="template-preview" data-template="minimal">
+                            <div class="bg-white border-2 border-gray-200 rounded-lg p-3 text-center">
+                                <div class="w-3 h-3 bg-accent2 rounded-full mx-auto mb-2"></div>
+                                <p class="text-xs font-medium text-gray-600">Minimal</p>
+                                <p class="text-xs text-gray-500">Simple & focused</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-xl font-semibold text-lg hover:from-secondary hover:to-primary transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl">
+                    🚀 Generate Professional Presentation
+                </button>
+            </form>
+        </div>
+
+        <!-- Features Section -->
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl p-6 text-center shadow-lg border border-gray-100">
+                <div class="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v12a4 4 0 004 4h4a2 2 0 002-2V5z" />
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-gray-800 mb-2">Professional Styling</h3>
+                <p class="text-sm text-gray-600">Consistent color palette and typography</p>
+            </div>
+            
+            <div class="bg-white rounded-xl p-6 text-center shadow-lg border border-gray-100">
+                <div class="w-12 h-12 bg-accent2/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6 text-accent2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-gray-800 mb-2">Multiple Templates</h3>
+                <p class="text-sm text-gray-600">Choose from professional, modern, or minimal</p>
+            </div>
+            
+            <div class="bg-white rounded-xl p-6 text-center shadow-lg border border-gray-100">
+                <div class="w-12 h-12 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-gray-800 mb-2">Smart Layout</h3>
+                <p class="text-sm text-gray-600">Automatic slide structure and formatting</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Template preview interaction
+        document.querySelectorAll('.template-preview').forEach(preview => {
+            preview.addEventListener('click', function() {
+                const template = this.dataset.template;
+                document.querySelector('select[name="template"]').value = template;
+                
+                // Update active state
+                document.querySelectorAll('.template-preview').forEach(p => {
+                    p.querySelector('div').className = 'bg-white border-2 border-gray-200 rounded-lg p-3 text-center';
+                });
+                this.querySelector('div').className = 'bg-white border-2 border-primary rounded-lg p-3 text-center';
+            });
+        });
+
+        // File upload interaction
+        const fileInput = document.querySelector('input[type="file"]');
+        const fileUploadArea = document.querySelector('.border-dashed');
+        
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('border-accent2', 'bg-accent2/5');
+        });
+        
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('border-accent2', 'bg-accent2/5');
+        });
+        
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('border-accent2', 'bg-accent2/5');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                showFileInfo(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                showFileInfo(e.target.files[0]);
+            }
+        });
+        
+        function showFileInfo(file) {
+            // Create or update file info display
+            let fileInfo = document.getElementById('file-info');
+            if (!fileInfo) {
+                fileInfo = document.createElement('div');
+                fileInfo.id = 'file-info';
+                fileInfo.className = 'mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg';
+                fileUploadArea.parentNode.appendChild(fileInfo);
+            }
+            
+            fileInfo.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-sm font-medium text-blue-800">📄 Document Selected</h4>
+                        <p class="text-xs text-blue-600">${file.name} (${(file.size / 1024).toFixed(1)} KB)</p>
+                    </div>
+                    <button type="button" onclick="clearFile()" class="text-blue-600 hover:text-blue-800 text-sm">
+                        ✕ Remove
+                    </button>
+                </div>
+            `;
+        }
+        
+        function clearFile() {
+            fileInput.value = '';
+            const fileInfo = document.getElementById('file-info');
+            if (fileInfo) {
+                fileInfo.remove();
+            }
+        }
+
+        // Content Review Functions
+        function checkContentLength() {
+            const content = document.getElementById('contentInput').value;
+            const reviewBtn = document.getElementById('reviewBtn');
+            
+            // Enable review button if content is at least 10 characters
+            if (content.trim().length >= 10) {
+                reviewBtn.disabled = false;
+            } else {
+                reviewBtn.disabled = true;
+            }
+        }
+
+        async function reviewContent() {
+            const content = document.getElementById('contentInput').value.trim();
+            if (content.length < 10) {
+                alert('Please enter at least 10 characters to review.');
+                return;
+            }
+
+            // Show review section and loading state
+            document.getElementById('reviewSection').classList.remove('hidden');
+            document.getElementById('reviewLoading').classList.remove('hidden');
+            document.getElementById('reviewResults').classList.add('hidden');
+
+            try {
+                // Call Llama3 API for content review
+                const response = await fetch('/review-content', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ content: content })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to get review');
+                }
+
+                const reviewData = await response.json();
+                
+                // Display review results
+                displayReviewResults(reviewData);
+                
+            } catch (error) {
+                console.error('Review error:', error);
+                // Fallback to mock review if API fails
+                displayMockReview(content);
+            }
+        }
+
+        function displayReviewResults(reviewData) {
+            // Hide loading, show results
+            document.getElementById('reviewLoading').classList.add('hidden');
+            document.getElementById('reviewResults').classList.remove('hidden');
+
+            // Populate review sections
+            document.getElementById('contentAnalysis').innerHTML = reviewData.analysis || 'No analysis available.';
+            document.getElementById('improvementSuggestions').innerHTML = reviewData.suggestions || 'No suggestions available.';
+            document.getElementById('presentationTips').innerHTML = reviewData.tips || 'No tips available.';
+        }
+
+        function displayMockReview(content) {
+            // Fallback mock review if API is not available
+            document.getElementById('reviewLoading').classList.add('hidden');
+            document.getElementById('reviewResults').classList.remove('hidden');
+
+            const mockAnalysis = `
+                <p><strong>Content Length:</strong> ${content.length} characters</p>
+                <p><strong>Topic Focus:</strong> ${content.includes('?') ? 'Question-based content' : 'Statement-based content'}</p>
+                <p><strong>Readability:</strong> Good for presentation</p>
+            `;
+
+            const mockSuggestions = `
+                <ul class="list-disc list-inside space-y-1">
+                    <li>Consider adding specific examples</li>
+                    <li>Break down complex concepts into simpler terms</li>
+                    <li>Add a clear structure with main points</li>
+                </ul>
+            `;
+
+            const mockTips = `
+                <ul class="list-disc list-inside space-y-1">
+                    <li>Start with a compelling hook</li>
+                    <li>Use bullet points for key takeaways</li>
+                    <li>Include visual elements when possible</li>
+                    <li>End with a clear call to action</li>
+                </ul>
+            `;
+
+            document.getElementById('contentAnalysis').innerHTML = mockAnalysis;
+            document.getElementById('improvementSuggestions').innerHTML = mockSuggestions;
+            document.getElementById('presentationTips').innerHTML = mockTips;
+        }
+
+        function applySuggestions() {
+            const content = document.getElementById('contentInput').value;
+            const suggestions = document.getElementById('improvementSuggestions').textContent;
+            
+            // Simple suggestion application (you can enhance this)
+            let improvedContent = content;
+            
+            if (suggestions.includes('specific examples')) {
+                improvedContent += '\n\nKey Examples:\n• Example 1\n• Example 2';
+            }
+            
+            if (suggestions.includes('clear structure')) {
+                improvedContent = 'Main Points:\n1. ' + content + '\n2. Supporting details\n3. Conclusion';
+            }
+            
+            document.getElementById('contentInput').value = improvedContent;
+            
+            // Show success message
+            const successMsg = document.createElement('div');
+            successMsg.className = 'mt-2 p-2 bg-green-100 text-green-800 text-xs rounded';
+            successMsg.textContent = '✅ Suggestions applied! Review and edit as needed.';
+            document.getElementById('contentInput').parentNode.appendChild(successMsg);
+            
+            // Remove message after 3 seconds
+            setTimeout(() => successMsg.remove(), 3000);
+        }
+
+        function regenerateReview() {
+            // Hide current results and start new review
+            document.getElementById('reviewResults').classList.add('hidden');
+            reviewContent();
+        }
+
+        function hideReview() {
+            document.getElementById('reviewSection').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

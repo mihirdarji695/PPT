@@ -1,0 +1,7 @@
+Flask
+python-dotenv
+google-generativeai
+python-pptx
+PyPDF2
+python-docx
+requests
